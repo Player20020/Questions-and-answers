@@ -1,149 +1,125 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NeonVote | Cyberpunk Polling Network</title>
+    <title>NVOTE | Neon Voting Network</title>
+    
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 </head>
-<body class="cyberpunk-dark">
+<body>
 
-    <header class="neon-header">
-        <div class="logo" id="logo-btn">NV<span>OTE</span></div>
-        
-        <div class="search-terminal">
-            <input type="text" id="global-search" placeholder="> Search network...">
-        </div>
+    <div id="sys-notification" class="hidden"></div>
 
+    <header class="main-header">
+        <div class="logo" id="logo-btn">NVOTE<span>.</span></div>
         <nav class="main-nav">
-            <button id="nav-home" class="active">Feed</button>
-            <button id="nav-create">Create</button>
-            <button id="nav-chat">Messages</button>
-            <button id="nav-profile">Profile</button>
+            <button id="nav-home" class="active">ЛЕНТА</button>
+            <button id="nav-create">СОЗДАТЬ</button>
+            <button id="nav-chat">ЧАТ</button>
+            <button id="nav-profile">ПРОФИЛЬ</button>
         </nav>
     </header>
 
-    <main id="app-container">
+    <main class="container">
         
         <section id="screen-auth" class="screen">
             <div class="auth-card">
-                <h1>System Login</h1>
-                <p>Authenticate to access the voting grid.</p>
-                <div class="auth-methods">
-                    <button id="google-login-btn" class="neon-btn multi-color auth-btn">
-                        <span class="btn-icon">G</span>
-                        Initialize Google Auth
-                    </button>
-                </div>
-                <div class="auth-footer">Secure Connection Established</div>
+                <h1>ВХОД В СИСТЕМУ</h1>
+                <p>Авторизуйтесь через Google, чтобы участвовать в жизни сети</p>
+                <button id="google-login-btn" class="neon-btn blue">
+                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">
+                    ВОЙТИ ЧЕРЕЗ GOOGLE
+                </button>
             </div>
         </section>
 
         <section id="screen-feed" class="screen hidden">
-            <div class="feed-tabs">
-                <button id="tab-new" class="tab active">NEW_DATA</button>
-                <button id="tab-best" class="tab">TOP_RATED</button>
+            <div class="feed-header">
+                <input type="text" id="global-search" placeholder="Поиск по архивам данных...">
+                <div class="tabs">
+                    <button id="tab-new" class="tab active">НОВЫЕ</button>
+                    <button id="tab-best" class="tab">ЛУЧШИЕ</button>
+                </div>
             </div>
-            
-            <div id="polls-list" class="scrollable-content">
+            <div id="polls-list">
                 </div>
         </section>
 
         <section id="screen-create" class="screen hidden">
-            <div class="create-form">
-                <h2>Initialize New Poll</h2>
+            <div class="create-card">
+                <h2>НОВЫЙ ОПРОС</h2>
                 
                 <div class="input-group">
-                    <label>Designation (Title)</label>
-                    <input type="text" id="poll-title" placeholder="Enter poll topic..." maxlength="100">
+                    <label>НАЗВАНИЕ (ТЕМА)</label>
+                    <input type="text" id="poll-title" placeholder="О чем ваш опрос?">
                 </div>
 
                 <div class="input-group">
-                    <label>Context (Optional)</label>
-                    <textarea id="poll-desc" placeholder="Provide background info..." rows="2"></textarea>
+                    <label>КОНТЕКСТ (ОПЦИОНАЛЬНО)</label>
+                    <textarea id="poll-desc" placeholder="Добавьте подробностей..."></textarea>
                 </div>
 
                 <div class="input-group">
-                    <label>Variables (Up to 30 options)</label>
+                    <label>ВАРИАНТЫ ОТВЕТОВ (ДО 30)</label>
                     <div id="options-container">
-                        <input type="text" class="poll-option" placeholder="Variable 1">
-                        <input type="text" class="poll-option" placeholder="Variable 2">
+                        <input type="text" class="poll-option" placeholder="Вариант 1">
+                        <input type="text" class="poll-option" placeholder="Вариант 2">
                     </div>
                 </div>
-                
+
                 <div class="create-actions">
-                    <button id="add-option" class="sec-btn outline-cyan">+ Add Variable</button>
-                    <button id="upload-media" class="sec-btn outline-pink">Attach Media</button>
+                    <button id="add-option" class="sec-btn outline-cyan">+ ДОБАВИТЬ ВАРИАНТ</button>
+                    <button id="upload-media" class="sec-btn outline-pink">ПРИКРЕПИТЬ МЕДИА</button>
                 </div>
-                
-                <button id="publish-poll" class="neon-btn green massive-btn">BROADCAST POLL</button>
+
+                <button id="publish-poll" class="neon-btn green massive-btn">ОПУБЛИКОВАТЬ В СЕТЬ</button>
             </div>
         </section>
 
         <section id="screen-profile" class="screen hidden">
-            <div class="profile-card">
-                <div class="profile-header-grid">
-                    <div class="avatar-glow">
-                        <img id="user-avatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin" alt="Avatar">
-                    </div>
-                    <div class="profile-info">
-                        <h2 id="user-name">User_Unknown</h2>
-                        <p id="user-email">email@placeholder.com</p>
-                        <div class="cyber-rep">Reputation Level: <span id="user-rep" class="highlight-pink">0</span></div>
-                    </div>
+            <div class="profile-header">
+                <img id="user-avatar" src="" alt="Avatar">
+                <div class="user-info">
+                    <h1 id="user-name">Загрузка...</h1>
+                    <p id="user-email">...</p>
+                    <div id="user-rep" class="badge">LVL 1</div>
                 </div>
-                
-                <div class="user-stats-grid">
-                    <div class="stat-box">
-                        <span class="stat-label">Polls Created</span>
-                        <span class="stat-value" id="stat-created">0</span>
-                    </div>
-                    <div class="stat-box">
-                        <span class="stat-label">Data Votes</span>
-                        <span class="stat-value" id="stat-votes">0</span>
-                    </div>
-                    <div class="stat-box">
-                        <span class="stat-label">Total Likes</span>
-                        <span class="stat-value" id="stat-likes">0</span>
-                    </div>
-                </div>
-
-                <div class="user-badges">
-                    <h3>Unlocked Access</h3>
-                    <div class="badge-container" id="badge-list">
-                        <span class="badge basic">Verified Citizen</span>
-                    </div>
-                </div>
-                
-                <button id="logout-btn" class="sec-btn outline-red" style="margin-top: 20px; width: 100%;">Disconnect</button>
             </div>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <span id="stat-created">0</span>
+                    <label>СОЗДАНО</label>
+                </div>
+                <div class="stat-box">
+                    <span id="stat-votes">0</span>
+                    <label>ГОЛОСОВ</label>
+                </div>
+                <div class="stat-box">
+                    <span id="stat-likes">0</span>
+                    <label>ЛАЙКОВ</label>
+                </div>
+            </div>
+
+            <button id="logout-btn" class="neon-btn red">ВЫЙТИ ИЗ СИСТЕМЫ</button>
         </section>
 
         <section id="screen-chat" class="screen hidden">
-            <div class="chat-layout">
-                <div class="chat-sidebar" id="chat-rooms">
-                    <h3>Active Channels</h3>
-                    </div>
-                <div class="chat-window hidden" id="active-chat">
-                    <div class="chat-header">
-                        <h3 id="current-chat-name">Global_Terminal</h3>
-                    </div>
-                    <div class="chat-messages" id="message-log">
-                        </div>
-                    <div class="chat-input-area">
-                        <input type="text" id="msg-input" placeholder="Type transmission...">
-                        <button id="send-msg" class="neon-btn multi-color compact-btn">SEND</button>
-                    </div>
-                </div>
+            <div class="empty-state">
+                <div class="cyber-icon">⚡</div>
+                <h3>МОДУЛЬ СВЯЗИ В РАЗРАБОТКЕ</h3>
+                <p>Зашифрованные каналы будут доступны в следующем обновлении.</p>
             </div>
         </section>
 
     </main>
 
-    <div id="sys-notification" class="hidden"></div>
-
     <script src="app.js"></script>
 </body>
 </html>
-
