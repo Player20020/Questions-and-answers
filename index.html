@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeonVote | Cyberpunk Polling Network</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+</head>
+<body class="cyberpunk-dark">
+
+    <header class="neon-header">
+        <div class="logo" id="logo-btn">NV<span>OTE</span></div>
+        
+        <div class="search-terminal">
+            <input type="text" id="global-search" placeholder="> Search network...">
+        </div>
+
+        <nav class="main-nav">
+            <button id="nav-home" class="active">Feed</button>
+            <button id="nav-create">Create</button>
+            <button id="nav-chat">Messages</button>
+            <button id="nav-profile">Profile</button>
+        </nav>
+    </header>
+
+    <main id="app-container">
+        
+        <section id="screen-auth" class="screen">
+            <div class="auth-card">
+                <h1>System Login</h1>
+                <p>Authenticate to access the voting grid.</p>
+                <div class="auth-methods">
+                    <button id="google-login-btn" class="neon-btn multi-color auth-btn">
+                        <span class="btn-icon">G</span>
+                        Initialize Google Auth
+                    </button>
+                </div>
+                <div class="auth-footer">Secure Connection Established</div>
+            </div>
+        </section>
+
+        <section id="screen-feed" class="screen hidden">
+            <div class="feed-tabs">
+                <button id="tab-new" class="tab active">NEW_DATA</button>
+                <button id="tab-best" class="tab">TOP_RATED</button>
+            </div>
+            
+            <div id="polls-list" class="scrollable-content">
+                </div>
+        </section>
+
+        <section id="screen-create" class="screen hidden">
+            <div class="create-form">
+                <h2>Initialize New Poll</h2>
+                
+                <div class="input-group">
+                    <label>Designation (Title)</label>
+                    <input type="text" id="poll-title" placeholder="Enter poll topic..." maxlength="100">
+                </div>
+
+                <div class="input-group">
+                    <label>Context (Optional)</label>
+                    <textarea id="poll-desc" placeholder="Provide background info..." rows="2"></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>Variables (Up to 30 options)</label>
+                    <div id="options-container">
+                        <input type="text" class="poll-option" placeholder="Variable 1">
+                        <input type="text" class="poll-option" placeholder="Variable 2">
+                    </div>
+                </div>
+                
+                <div class="create-actions">
+                    <button id="add-option" class="sec-btn outline-cyan">+ Add Variable</button>
+                    <button id="upload-media" class="sec-btn outline-pink">Attach Media</button>
+                </div>
+                
+                <button id="publish-poll" class="neon-btn green massive-btn">BROADCAST POLL</button>
+            </div>
+        </section>
+
+        <section id="screen-profile" class="screen hidden">
+            <div class="profile-card">
+                <div class="profile-header-grid">
+                    <div class="avatar-glow">
+                        <img id="user-avatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin" alt="Avatar">
+                    </div>
+                    <div class="profile-info">
+                        <h2 id="user-name">User_Unknown</h2>
+                        <p id="user-email">email@placeholder.com</p>
+                        <div class="cyber-rep">Reputation Level: <span id="user-rep" class="highlight-pink">0</span></div>
+                    </div>
+                </div>
+                
+                <div class="user-stats-grid">
+                    <div class="stat-box">
+                        <span class="stat-label">Polls Created</span>
+                        <span class="stat-value" id="stat-created">0</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">Data Votes</span>
+                        <span class="stat-value" id="stat-votes">0</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">Total Likes</span>
+                        <span class="stat-value" id="stat-likes">0</span>
+                    </div>
+                </div>
+
+                <div class="user-badges">
+                    <h3>Unlocked Access</h3>
+                    <div class="badge-container" id="badge-list">
+                        <span class="badge basic">Verified Citizen</span>
+                    </div>
+                </div>
+                
+                <button id="logout-btn" class="sec-btn outline-red" style="margin-top: 20px; width: 100%;">Disconnect</button>
+            </div>
+        </section>
+
+        <section id="screen-chat" class="screen hidden">
+            <div class="chat-layout">
+                <div class="chat-sidebar" id="chat-rooms">
+                    <h3>Active Channels</h3>
+                    </div>
+                <div class="chat-window hidden" id="active-chat">
+                    <div class="chat-header">
+                        <h3 id="current-chat-name">Global_Terminal</h3>
+                    </div>
+                    <div class="chat-messages" id="message-log">
+                        </div>
+                    <div class="chat-input-area">
+                        <input type="text" id="msg-input" placeholder="Type transmission...">
+                        <button id="send-msg" class="neon-btn multi-color compact-btn">SEND</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="sys-notification" class="hidden"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
