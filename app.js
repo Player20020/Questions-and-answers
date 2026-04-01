@@ -1,14 +1,15 @@
 // --- CONFIG & STATE ---
 let state = {
     currentUser: JSON.parse(localStorage.getItem('nv_user')) || {
-        name: "Динислам",
-        email: "dinislam.rbx@gmail.com",
-        avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Dinislam",
+        name: "Kalajer",
+        email: "user@neonvote.network",
+        avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Kalajer",
         createdCount: 0,
         votesCount: 0,
-        xp: 150,
+        xp: 0,
         level: 1,
-        likedPolls: [] // Список ID опросов, которые юзер уже лайкнул
+        likedPolls: [],
+        votedPolls: [] // Защита от повторного голосования
     },
     polls: JSON.parse(localStorage.getItem('nv_polls')) || [
         {
@@ -52,7 +53,7 @@ function setupNavigation() {
         if(btn) {
             btn.onclick = () => {
                 if(state.activeScreen === 'auth' && btnId !== 'logo-btn') {
-                    showNotification("ERROR: Authentication required", "red");
+                    showNotification("ОШИБКА: Нужна авторизация", "red");
                     return;
                 }
                 showScreen(navMap[btnId]);
@@ -68,7 +69,6 @@ function showScreen(screenId) {
     document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
     document.getElementById(screenId).classList.remove('hidden');
     
-    // Смена активной кнопки в навигации
     document.querySelectorAll('.main-nav button').forEach(b => b.classList.remove('active'));
     Object.entries({
         'nav-home': 'screen-feed',
@@ -90,12 +90,10 @@ function renderPolls(filter = 'new', query = '') {
 
     let items = [...state.polls];
 
-    // Поиск
     if(query) {
         items = items.filter(p => p.title.toLowerCase().includes(query.toLowerCase()));
     }
 
-    // Фильтр New/Best
     if(filter === 'best') {
         items.sort((a, b) => b.likes - a.likes);
     } else {
@@ -129,11 +127,11 @@ function renderPolls(filter = 'new', query = '') {
             <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px;">${poll.desc || ''}</p>
             <div class="poll-options-grid">${optionsHTML}</div>
             <div style="margin-top:20px; display:flex; gap:20px; align-items:center;">
-                <button onclick="likePoll(${poll.id})" class="like-btn ${isLiked ? 'active' : ''}" 
+                <button onclick="likePoll(${poll.id})" class="like-btn" 
                     style="background:none; border:none; color:${isLiked ? 'var(--neon-pink)' : '#555'}; cursor:pointer; font-size:1.1rem;">
                     ${isLiked ? '❤️' : '🤍'} ${poll.likes}
                 </button>
-                <span style="color:var(--text-muted); font-size:0.8rem;">Votes: ${total}</span>
+                <span style="color:var(--text-muted); font-size:0.8rem;">Голосов: ${total}</span>
             </div>
         `;
         list.appendChild(card);
@@ -142,13 +140,20 @@ function renderPolls(filter = 'new', query = '') {
 
 // --- VOTING & LIKES ---
 window.castVote = (id, idx) => {
+    if (state.currentUser.votedPolls.includes(id)) {
+        showNotification("ВЫ УЖЕ ГОЛОСОВАЛИ", "red");
+        return;
+    }
+
     const poll = state.polls.find(p => p.id === id);
     poll.votes[idx]++;
+    
+    state.currentUser.votedPolls.push(id);
     addXP(10);
     state.currentUser.votesCount++;
     saveState();
     renderPolls(document.getElementById('tab-best').classList.contains('active') ? 'best' : 'new');
-    showNotification("VOTE REGISTERED", "cyan");
+    showNotification("ГОЛОС ПРИНЯТ", "cyan");
 };
 
 window.likePoll = (id) => {
@@ -159,7 +164,7 @@ window.likePoll = (id) => {
         poll.likes++;
         state.currentUser.likedPolls.push(id);
         addXP(5);
-        showNotification("LOCKED IN LIKE", "pink");
+        showNotification("ЛАЙК ПОСТАВЛЕН", "pink");
     } else {
         poll.likes--;
         state.currentUser.likedPolls.splice(likeIdx, 1);
@@ -174,14 +179,14 @@ document.getElementById('add-option').onclick = () => {
     const count = container.querySelectorAll('.poll-option').length;
     
     if(count >= 30) {
-        showNotification("MAX VARIABLES REACHED (30)", "red");
+        showNotification("ЛИМИТ ВАРИАНТОВ (30)", "red");
         return;
     }
 
     const input = document.createElement('input');
     input.type = 'text';
     input.className = 'poll-option';
-    input.placeholder = `Variable ${count + 1}`;
+    input.placeholder = `Вариант ${count + 1}`;
     container.appendChild(input);
 };
 
@@ -193,7 +198,7 @@ document.getElementById('publish-poll').onclick = () => {
                          .filter(v => v !== "");
 
     if(!title || options.length < 2) {
-        showNotification("INCOMPLETE DATA", "red");
+        showNotification("ЗАПОЛНИТЕ ВСЕ ПОЛЯ", "red");
         return;
     }
 
@@ -213,21 +218,20 @@ document.getElementById('publish-poll').onclick = () => {
     addXP(50);
     saveState();
     showScreen('screen-feed');
-    showNotification("POLL BROADCASTED", "green");
+    showNotification("ОПРОС ОПУБЛИКОВАН", "green");
     
-    // Очистка формы
     document.getElementById('poll-title').value = '';
     document.getElementById('poll-desc').value = '';
     document.getElementById('options-container').innerHTML = `
-        <input type="text" class="poll-option" placeholder="Variable 1">
-        <input type="text" class="poll-option" placeholder="Variable 2">
+        <input type="text" class="poll-option" placeholder="Вариант 1">
+        <input type="text" class="poll-option" placeholder="Вариант 2">
     `;
 };
 
 // --- PROFILE & XP SYSTEM ---
 function addXP(amount) {
     state.currentUser.xp += amount;
-    state.currentUser.level = Math.floor(state.currentUser.xp / 100);
+    state.currentUser.level = Math.floor(state.currentUser.xp / 100) + 1;
     saveState();
 }
 
@@ -239,7 +243,7 @@ function updateProfileUI() {
     document.getElementById('stat-created').innerText = user.createdCount;
     document.getElementById('stat-votes').innerText = user.votesCount;
     document.getElementById('stat-likes').innerText = user.likedPolls.length;
-    document.getElementById('user-rep').innerText = `LVL ${user.level} (${user.xp} XP)`;
+    document.getElementById('user-rep').innerText = `УРОВЕНЬ ${user.level} (${user.xp} XP)`;
 }
 
 // --- SEARCH & TABS ---
@@ -280,7 +284,7 @@ function showNotification(text, colorType) {
 }
 
 function fakeLogin() {
-    showNotification("ACCESS GRANTED", "green");
+    showNotification("ДОСТУП РАЗРЕШЕН", "green");
     showScreen('screen-feed');
 }
 
@@ -288,4 +292,3 @@ function logout() {
     state.activeScreen = 'auth';
     showScreen('screen-auth');
 }
-
